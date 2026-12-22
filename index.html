@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>元宝备考工作台 🌈</title>
+<style>
+/* ============ 全局 & 主题 ============ */
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --c-pink:#ff6fae; --c-orange:#ffa94d; --c-yellow:#ffd43b; --c-green:#51cf66;
+  --c-teal:#20c997; --c-blue:#4dabf7; --c-purple:#b197fc; --c-red:#ff8787;
+  --bg1:#fff5fb; --bg2:#eef7ff; --bg3:#fff9ec;
+  --text:#2d2d44; --muted:#8a8aa3; --card:#ffffff;
+}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  background: linear-gradient(135deg,#fff0f8 0%,#eef4ff 50%,#fffbe9 100%);
+  background-attachment: fixed;
+  color:var(--text); min-height:100vh; padding-bottom:40px;
+}
+
+/* ===== 云同步 ===== */
+.tab-sync{background:linear-gradient(120deg,#ffe066,#ffb3d9);color:#7a4b00}
+.syncbar{max-width:1380px;margin:0 auto;padding:0 20px}
+.syncbar:not(:empty){margin-bottom:12px}
+.sync-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;box-shadow:0 3px 10px rgba(160,150,200,.18);cursor:pointer;border:2px solid transparent}
+.sync-chip.ok{border-color:#69db9e}.sync-chip.warn{border-color:#ffd43b}.sync-chip.err{border-color:#ff8787}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+@media(max-width:900px){.grid4 .btn,.grid3 .btn{width:100%}}
+/* 顶部 */
+header{
+  background: linear-gradient(120deg,#ff9ecd 0%,#ffb86c 30%,#7ee0c0 70%,#8ec5ff 100%);
+  padding:26px 30px 22px; color:#fff; position:relative; overflow:hidden;
+  border-radius:0 0 30px 30px; box-shadow:0 6px 24px rgba(180,150,220,.25);
+}
+header::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.35),transparent 40%);}
+header h1{font-size:30px;letter-spacing:1px;text-shadow:0 2px 8px rgba(200,120,180,.35);position:relative;}
+header p{margin-top:8px;font-size:14px;opacity:.95;position:relative;}
+.header-deco{position:absolute;right:26px;top:18px;font-size:46px;opacity:.9;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* 布局 */
+.wrap{max-width:1380px;margin:0 auto;padding:0 20px;}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 18px;}
+.tab{
+  border:none;cursor:pointer;padding:12px 20px;border-radius:16px;font-size:15px;font-weight:600;
+  background:#fff;color:var(--muted);box-shadow:0 3px 10px rgba(160,150,200,.14);transition:.25s;
+  display:flex;align-items:center;gap:7px;
+}
+.tab:hover{transform:translateY(-2px);}
+.tab.active{background:linear-gradient(120deg,#ff7eb3,#ff9a6c);color:#fff;box-shadow:0 6px 18px rgba(255,140,170,.45);}
+.tab .ico{font-size:18px;}
+.view{display:none;animation:fade .4s;}
+.view.show{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:20px;padding:20px 22px;box-shadow:0 4px 18px rgba(160,150,200,.13);margin-bottom:18px;}
+.card h3{font-size:18px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr;}}
+
+/* 按钮 & 表单 */
+.btn{border:none;cursor:pointer;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;color:#fff;
+  background:linear-gradient(120deg,#7ee0c0,#4dabf7);transition:.2s;box-shadow:0 3px 10px rgba(120,200,220,.35);}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05);}
+.btn.pink{background:linear-gradient(120deg,#ff8ec8,#ff7eb3);box-shadow:0 3px 10px rgba(255,150,190,.4);}
+.btn.orange{background:linear-gradient(120deg,#ffc078,#ffa94d);box-shadow:0 3px 10px rgba(255,180,110,.4);}
+.btn.purple{background:linear-gradient(120deg,#b8a4ff,#9d8bff);box-shadow:0 3px 10px rgba(170,150,255,.4);}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:9px;}
+.btn.ghost{background:#f1f0fb;color:var(--muted);box-shadow:none;}
+.btn.danger{background:linear-gradient(120deg,#ff9e9e,#ff6b6b);box-shadow:0 3px 10px rgba(255,120,120,.35);}
+input,select,textarea{font-family:inherit;font-size:14px;padding:10px 13px;border:2px solid #ece9f8;border-radius:12px;outline:none;transition:.2s;background:#fbfaff;color:var(--text);width:100%;}
+input:focus,select:focus,textarea:focus{border-color:#ffb3d9;background:#fff;}
+label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bottom:5px;}
+.field{margin-bottom:12px;}
+.row{display:flex;gap:12px;flex-wrap:wrap;}
+.row>*{flex:1;min-width:130px;}
+
+/* 科目标签色 */
+.subj-tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;}
+.s-gwy{background:#ff7eb3}.s-kj{background:#4dabf7}.s-cpa{background:#ffb454}.s-zss{background:#51cf66}.s-ky{background:#b197fc}
+
+/* 统计数字 */
+.stat-box{border-radius:18px;padding:18px;color:#fff;position:relative;overflow:hidden;}
+.stat-box .num{font-size:34px;font-weight:800;line-height:1;}
+.stat-box .lbl{font-size:13px;margin-top:6px;opacity:.95;}
+.stat-box .emo{position:absolute;right:14px;top:12px;font-size:34px;opacity:.5;}
+.bg-pink{background:linear-gradient(135deg,#ff9ecd,#ff7eb3)}
+.bg-orange{background:linear-gradient(135deg,#ffc078,#ff922b)}
+.bg-green{background:linear-gradient(135deg,#69db9e,#26c281)}
+.bg-blue{background:linear-gradient(135deg,#74c0fc,#4dabf7)}
+.bg-purple{background:linear-gradient(135deg,#c3b3ff,#a78bfa)}
+.bg-teal{background:linear-gradient(135deg,#63e6be,#20c997)}
+.bg-yellow{background:linear-gradient(135deg,#ffe066,#ffc600)}
+
+/* 进度条 */
+.bar{height:14px;background:#f0eefb;border-radius:20px;overflow:hidden;margin:8px 0;}
+.bar>i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#ff9ecd,#ffc078,#7ee0c0,#8ec5ff);transition:.6s;}
+
+/* 列表条目 */
+.item{border-radius:14px;padding:13px 16px;margin-bottom:10px;background:#fbfaff;border-left:5px solid #ffb3d9;position:relative;}
+.item .meta{font-size:12px;color:var(--muted);margin-top:4px;}
+.item .del{position:absolute;right:12px;top:12px;cursor:pointer;color:#ff8f8f;font-weight:700;border:none;background:none;font-size:16px;}
+.item .edit{position:absolute;right:44px;top:12px;cursor:pointer;color:#9d8bff;font-weight:700;border:none;background:none;font-size:15px;}
+
+/* 日历 */
+.cal-head{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px;}
+.cal-head .m{font-size:20px;font-weight:800;min-width:170px;text-align:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+.cal-dow{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:6px 0;}
+.cal-cell{min-height:96px;border-radius:13px;background:#fbfaff;padding:8px;border:2px solid transparent;transition:.2s;position:relative;}
+.cal-cell.other{opacity:.4;}
+.cal-cell.today{border-color:#ff9ecd;background:#fff0f8;}
+.cal-cell .d-num{font-size:14px;font-weight:800;margin-bottom:5px;color:#888;}
+.cal-cell.today .d-num{color:#ff6fae;}
+.ev{font-size:11px;padding:3px 7px;border-radius:7px;margin-bottom:4px;color:#fff;line-height:1.35;word-break:break-all;}
+.ev .t{opacity:.85;}
+
+/* 周课表 */
+.week-grid{display:grid;grid-template-columns:70px repeat(7,1fr);gap:6px;}
+.wk-head{text-align:center;font-weight:800;font-size:14px;padding:10px 4px;border-radius:10px;background:linear-gradient(120deg,#ffe0f0,#e8f2ff);color:#d6599c;}
+.wk-time{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;}
+.wk-cell{min-height:60px;border-radius:10px;background:#fbfaff;padding:5px;border:1.5px dashed #ece9f8;}
+.wk-cell .ev{font-size:10.5px;margin-bottom:3px;}
+
+/* 番茄钟 */
+.pomo-wrap{text-align:center;padding:10px 0;}
+.pomo-time{font-size:90px;font-weight:800;letter-spacing:2px;background:linear-gradient(120deg,#ff7eb3,#ffb454,#4dabf7);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;}
+.pomo-mode{display:flex;justify-content:center;gap:10px;margin-bottom:18px;}
+.pomo-mode .m{padding:8px 20px;border-radius:20px;border:none;cursor:pointer;font-weight:700;background:#f1f0fb;color:var(--muted);}
+.pomo-mode .m.on{background:linear-gradient(120deg,#ff9ecd,#ff7eb3);color:#fff;}
+
+/* 单词卡 */
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.word-card{border-radius:16px;padding:15px;color:#fff;position:relative;min-height:110px;background:linear-gradient(135deg,#a78bfa,#c3b3ff);box-shadow:0 4px 14px rgba(160,140,255,.3);}
+.word-card .w{font-size:24px;font-weight:800;margin-bottom:6px;word-break:break-all;}
+.word-card .m{font-size:13px;opacity:.95;}
+.word-card .del{position:absolute;right:10px;top:8px;background:none;border:none;color:#fff;cursor:pointer;font-size:16px;opacity:.8;}
+.word-card .src{position:absolute;left:14px;bottom:10px;font-size:11px;opacity:.85;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:10px;}
+
+/* 勋章 */
+.badges{display:flex;gap:14px;flex-wrap:wrap;}
+.badge{text-align:center;padding:14px 18px;border-radius:16px;background:#fbfaff;min-width:110px;border:2px dashed #ece9f8;}
+.badge .bi{font-size:38px;}
+.badge .bt{font-size:12px;margin-top:6px;color:var(--muted);font-weight:600;}
+.badge.earned{border-color:#ffd43b;background:#fffbe9;border-style:solid;}
+.badge.earned .bi{animation:pop .5s;}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* 倒计时 */
+.cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.cd-card{border-radius:18px;padding:18px;color:#fff;position:relative;overflow:hidden;}
+.cd-card .name{font-size:15px;font-weight:700;}
+.cd-card .days{font-size:44px;font-weight:900;line-height:1.1;}
+.cd-card .unit{font-size:15px;font-weight:600;}
+.cd-card .date{font-size:12px;opacity:.9;margin-top:4px;}
+.cd-card .emo{position:absolute;right:12px;bottom:6px;font-size:50px;opacity:.28;}
+
+/* 错题 */
+.qa{background:#fbfaff;border-radius:12px;padding:12px 14px;margin-top:8px;}
+.qa .q-title{font-weight:700;font-size:14px;}
+.qa .q-block{margin-top:8px;font-size:13px;line-height:1.6;}
+.qa .q-block b{color:#ff7eb3;}
+.toggle{font-size:12px;color:#9d8bff;cursor:pointer;font-weight:700;border:none;background:none;margin-top:8px;}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:10px 8px;text-align:left;border-bottom:1.5px solid #f0eefb;}
+th{color:var(--muted);font-weight:700;font-size:12px;}
+tr:hover td{background:#fffaf6;}
+
+.empty{text-align:center;color:#c3c1d6;padding:26px;font-size:14px;}
+.empty .e{font-size:44px;display:block;margin-bottom:8px;}
+
+.mini-note{font-size:12px;color:var(--muted);line-height:1.7;}
+.chip{display:inline-block;padding:5px 13px;border-radius:20px;font-size:13px;cursor:pointer;background:#f1f0fb;color:var(--muted);margin:0 6px 6px 0;border:2px solid transparent;font-weight:600;}
+.chip.on{background:linear-gradient(120deg,#ffd6ec,#e5f0ff);border-color:#ffb3d9;color:#d6599c;}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(80,70,120,.4);display:none;align-items:center;justify-content:center;z-index:99;padding:20px;}
+.modal-mask.show{display:flex;}
+.modal{background:#fff;border-radius:22px;padding:26px;max-width:560px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(100,80,150,.4);animation:pop .3s;}
+.modal h3{margin-bottom:18px;font-size:20px;}
+.close-x{float:right;border:none;background:none;font-size:26px;cursor:pointer;color:#ccc;line-height:1;}
+
+footer{text-align:center;color:#b9b7cd;font-size:13px;margin-top:30px;padding:16px;}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(120deg,#ff9ecd,#a78bfa);color:#fff;padding:13px 28px;border-radius:30px;font-weight:700;box-shadow:0 8px 26px rgba(180,140,220,.5);opacity:0;transition:.35s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-deco">🌸</div>
+  <h1>✨ 元宝の备考工作台</h1>
+  <p id="hello">一起自律打卡，一个一个拿下！加油，你可以的 🎀</p>
+</header>
+
+<div class="wrap">
+
+  <!-- 标签导航 -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-v="home"><span class="ico">🏠</span>总览</button>
+    <button class="tab" data-v="course"><span class="ico">📅</span>课表</button>
+    <button class="tab" data-v="focus"><span class="ico">🍅</span>专注计时</button>
+    <button class="tab" data-v="stats"><span class="ico">📊</span>学习统计</button>
+    <button class="tab" data-v="wrong"><span class="ico">📝</span>错题本</button>
+    <button class="tab" data-v="words"><span class="ico">🔤</span>单词本</button>
+    <button class="tab" data-v="exam"><span class="ico">🎯</span>模考成绩</button>
+    <button class="tab" data-v="plan"><span class="ico">🗂️</span>复习计划</button>
+    <button class="tab tab-sync" data-v="sync"><span class="ico">☁️</span>多端同步</button>
+  </div>
+  <div id="syncBar" class="syncbar"></div>
+
+  <!-- ============ 总览 ============ -->
+  <section class="view show" id="v-home">
+    <div class="card">
+      <h3>⏳ 考试倒计时 <span class="mini-note" style="font-weight:400">（日期可在“复习计划”页修改）</span></h3>
+      <div class="cd-grid" id="countdownBox"></div>
+    </div>
+
+    <div class="grid4" id="homeStats"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>📈 各科累计学习时长</h3>
+        <div id="homeSubjectTime"></div>
+      </div>
+      <div class="card">
+        <h3>🔥 近期打卡记录</h3>
+        <div id="homeCheckin"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🏅 成就勋章墙</h3>
+      <div class="badges" id="badgeBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ 课表 ============ -->
+  <section class="view" id="v-course">
+    <div class="card">
+      <div class="row" style="align-items:flex-end">
+        <div class="field" style="flex:2">
+          <label>📖 课程 / 直播名称</label>
+          <input id="cTitle" placeholder="例如：CPA会计-长期股权投资 第3讲">
+        </div>
+        <div class="field">
+          <label>📚 科目</label>
+          <select id="cSubj"></select>
+        </div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div class="field">
+          <label>📆 日期</label>
+          <input type="date" id="cDate">
+        </div>
+        <div class="field">
+          <label>⏰ 开始时间</label>
+          <input type="time" id="cStart" value="19:00">
+        </div>
+        <div class="field">
+          <label>⏰ 结束时间</label>
+          <input type="time" id="cEnd" value="21:00">
+        </div>
+        <div class="field" style="flex:0;min-width:auto;display:flex;align-items:flex-end">
+          <button class="btn pink" style="width:100%" onclick="addCourse()">➕ 加入课表</button>
+        </div>
+      </div>
+      <p class="mini-note">💡 一次输入一门课，不同科目会统一排进同一份课表，用颜色区分。同一时间点可排多门。</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div class="pomo-mode" style="margin:0">
+          <button class="m on" id="modeWeek" onclick="setCalMode('week')">📆 周课表</button>
+          <button class="m" id="modeMonth" onclick="setCalMode('month')">🗓️ 月课表</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn ghost sm" onclick="shiftDate(-1)">◀</button>
+          <span id="calLabel" style="font-weight:800;min-width:160px;text-align:center"></span>
+          <button class="btn ghost sm" onclick="shiftDate(1)">▶</button>
+          <button class="btn sm" onclick="goToday()">今天</button>
+        </div>
+      </div>
+      <div id="weekView"></div>
+      <div id="monthView" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <h3>📋 全部课程列表</h3>
+      <div id="courseList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 专注计时 ============ -->
+  <section class="view" id="v-focus">
+    <div class="grid2">
+      <div class="card">
+        <h3>🍅 番茄专注钟</h3>
+        <div class="pomo-wrap">
+          <div class="pomo-mode">
+            <button class="m on" id="pmFocus" onclick="setPomo('focus')">专注</button>
+            <button class="m" id="pmShort" onclick="setPomo('short')">短休</button>
+            <button class="m" id="pmLong" onclick="setPomo('long')">长休</button>
+          </div>
+          <div class="field" style="max-width:300px;margin:0 auto 18px;text-align:left">
+            <label>本轮学习的科目</label>
+            <select id="pomoSubj"></select>
+          </div>
+          <div class="pomo-time" id="pomoDisplay">25:00</div>
+          <p class="mini-note" id="pomoTip" style="margin:12px 0 18px">专注25分钟，然后休息一下吧 ☕</p>
+          <div style="display:flex;gap:12px;justify-content:center">
+            <button class="btn pink" id="pomoStart" onclick="pomoToggle()">▶ 开始专注</button>
+            <button class="btn ghost" onclick="pomoReset()">↺ 重置</button>
+            <button class="btn orange" onclick="manualAdd()">✍️ 手动补录</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📊 学习时长记录（番茄TODO式）</h3>
+        <div class="grid2" style="gap:12px">
+          <div class="stat-box bg-pink"><div class="num" id="todayMin">0</div><div class="lbl">今日专注(分钟)</div><div class="emo">⏱️</div></div>
+          <div class="stat-box bg-orange"><div class="num" id="todayPomo">0</div><div class="lbl">今日番茄数</div><div class="emo">🍅</div></div>
+          <div class="stat-box bg-teal"><div class="num" id="weekMin">0</div><div class="lbl">本周专注(分钟)</div><div class="emo">📅</div></div>
+          <div class="stat-box bg-purple"><div class="num" id="totalPomo">0</div><div class="lbl">累计番茄数</div><div class="emo">🏆</div></div>
+        </div>
+        <h3 style="margin-top:20px">🧾 最近的专注记录</h3>
+        <div id="focusRecent" style="max-height:330px;overflow:auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 学习统计 ============ -->
+  <section class="view" id="v-stats">
+    <div class="grid4" id="statCards"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>🎨 各科学习时长占比</h3>
+        <div id="subjectBreakdown"></div>
+      </div>
+      <div class="card">
+        <h3>📆 最近 14 天专注趋势</h3>
+        <div id="trendChart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📚 全部科目累计时长明细</h3>
+      <div id="allSubjectTable"></div>
+    </div>
+  </section>
+
+  <!-- ============ 错题本 ============ -->
+  <section class="view" id="v-wrong">
+    <div class="card">
+      <h3>➕ 录入错题</h3>
+      <div class="row">
+        <div class="field"><label>📚 科目</label><select id="wSubj"></select></div>
+        <div class="field"><label>🏷️ 章节 / 知识点标签</label><input id="wTag" placeholder="例如：借款费用资本化"></div>
+      </div>
+      <div class="field"><label>❓ 题目内容</label><textarea id="wQ" rows="3" placeholder="粘贴或输入题目…"></textarea></div>
+      <div class="field"><label>✅ 正确答案 & 解析</label><textarea id="wA" rows="3" placeholder="答案与解析…"></textarea></div>
+      <div class="field"><label>💭 我的错因 / 备注（选填）</label><input id="wNote" placeholder="例如：概念混淆、计算粗心…"></div>
+      <button class="btn purple" onclick="addWrong()">💾 存入错题本</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <h3 style="margin:0">📝 我的错题本</h3>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select id="wrongFilter" onchange="renderWrong()" style="max-width:180px"></select>
+          <input id="wrongSearch" placeholder="🔍 搜索题目/标签" oninput="renderWrong()" style="max-width:200px">
+        </div>
+      </div>
+      <div style="margin:14px 0" id="wrongChips"></div>
+      <div id="wrongList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 单词本 ============ -->
+  <section class="view" id="v-words">
+    <div class="grid4" id="wordStats"></div>
+
+    <div class="card">
+      <h3>➕ 记录背熟的单词</h3>
+      <div class="row" style="align-items:flex-end">
+        <div class="field" style="flex:2"><label>🔤 单词 / 词组</label><input id="wdWord" placeholder="例如：amortize"></div>
+        <div class="field" style="flex:2"><label>📖 释义</label><input id="wdMean" placeholder="例如：v. 摊销"></div>
+        <div class="field"><label>📚 来源科目/词书</label>
+          <select id="wdSrc"></select>
+        </div>
+        <div class="field" style="flex:0;min-width:auto;display:flex;align-items:flex-end"><button class="btn" style="width:100%" onclick="addWord()">✅ 我背熟了！</button></div>
+      </div>
+      <p class="mini-note">💡 每记一个单词就 +1，看着数量涨起来，超有成就感 🎉</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <h3 style="margin:0">🔤 单词总览复习面板</h3>
+        <div style="display:flex;gap:10px">
+          <input id="wordSearch" placeholder="🔍 搜索单词/释义" oninput="renderWords()" style="max-width:200px">
+          <select id="wordSrcFilter" onchange="renderWords()" style="max-width:160px"></select>
+        </div>
+      </div>
+      <div style="margin:14px 0">
+        <button class="chip on" onclick="setWordView('grid',this)">🃏 卡片模式</button>
+        <button class="chip" onclick="setWordView('list',this)">📋 列表模式</button>
+        <button class="chip" onclick="shuffleWords()">🔀 随机复习</button>
+      </div>
+      <div id="wordBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ 模考成绩 ============ -->
+  <section class="view" id="v-exam">
+    <div class="card">
+      <h3>➕ 记录一次模考 / 练习成绩</h3>
+      <div class="row">
+        <div class="field"><label>📚 科目</label><select id="eSubj"></select></div>
+        <div class="field"><label>📝 考试/试卷名称</label><input id="eName" placeholder="例如：CPA税法 模拟卷二"></div>
+        <div class="field"><label>📆 日期</label><input type="date" id="eDate"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>💯 我的得分</label><input type="number" id="eScore" placeholder="例如：78"></div>
+        <div class="field"><label>🎯 满分</label><input type="number" id="eFull" value="100"></div>
+        <div class="field"><label>📉 及格线（选填）</label><input type="number" id="ePass" placeholder="例如：60"></div>
+      </div>
+      <div class="field"><label>💭 复盘备注</label><input id="eNote" placeholder="例如：计算题用时太久，主观题要练…"></div>
+      <button class="btn orange" onclick="addExam()">📌 保存成绩</button>
+    </div>
+
+    <div class="card">
+      <h3>📈 成绩追踪</h3>
+      <div style="margin-bottom:14px" id="examFilter"></div>
+      <div id="examChart"></div>
+    </div>
+    <div class="card">
+      <h3>🧾 历次成绩明细</h3>
+      <div id="examList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 复习计划 ============ -->
+  <section class="view" id="v-plan">
+    <div class="card">
+      <h3>🎯 考试目标 & 倒计时设置</h3>
+      <div id="examGoalList"></div>
+      <p class="mini-note">💡 修改考试日期后，首页倒计时会自动更新。</p>
+    </div>
+
+    <div class="card">
+      <h3>➕ 新增复习任务</h3>
+      <div class="row">
+        <div class="field"><label>📚 科目</label><select id="pSubj"></select></div>
+        <div class="field"><label>📌 任务内容</label><input id="pText" placeholder="例如：完成会计第12章习题 + 错题回顾"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>📆 计划日期</label><input type="date" id="pDate"></div>
+        <div class="field"><label>⭐ 优先级</label><select id="pPrio"><option value="high">🔴 高</option><option value="mid" selected>🟡 中</option><option value="low">🟢 低</option></select></div>
+        <div class="field" style="flex:0;min-width:auto;display:flex;align-items:flex-end"><button class="btn purple" style="width:100%" onclick="addPlan()">➕ 添加</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <h3 style="margin:0">🗂️ 复习计划表</h3>
+        <div style="display:flex;gap:10px">
+          <select id="planSubjFilter" onchange="renderPlan()" style="max-width:160px"></select>
+          <select id="planStatusFilter" onchange="renderPlan()" style="max-width:150px">
+            <option value="all">全部状态</option>
+            <option value="undone">未完成</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+      </div>
+      <div id="planList" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 多端同步 ============ -->
+  <section class="view" id="v-sync">
+    <div class="card" style="border:3px solid #ffd43b">
+      <h3>☁️ 云同步（换设备自动接着用）</h3>
+      <p style="font-size:14px;color:var(--muted);line-height:1.8">原理：把你的整份数据加密后放到<b>坚果云（WebDAV）</b>这个"云抽屉"里。电脑记一笔 → 点"上传到云" → 手机/平板打开同一个网页 → 填同一个同步码 → 点"从云下载"，数据就一致了。<br>所有设备都用<b>同一个同步码</b>，数据全程加密，坚果云只看到一串乱码。</p>
+      <div class="grid4" style="margin-top:16px">
+        <div><label>① 同步方式</label><select id="syncMode" onchange="setSyncMode(this.value)"><option value="off">本地模式（不同步）</option><option value="webdav">坚果云 WebDAV</option></select></div>
+        <div><label>② 服务器地址</label><input id="davUrl" placeholder="https://dav.jianguoyun.com/dav/" oninput="syncCfgFromForm()"></div>
+        <div><label>③ 账号（坚果云邮箱）</label><input id="davUser" placeholder="your@email.com" oninput="syncCfgFromForm()"></div>
+        <div><label>④ 应用密码（不是登录密码）</label><input id="davPass" type="password" placeholder="坚果云 → 账户信息 → 安全选项 → 添加应用密码" oninput="syncCfgFromForm()"></div>
+      </div>
+      <div class="grid3" style="margin-top:14px">
+        <div><label>⑤ 同步码（自己设，设备间要一致）</label><input id="syncSecret" type="password" placeholder="例如：yuanbao-2027-beikao" oninput="syncCfgFromForm()"></div>
+        <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="syncPush(true)">⬆️ 上传到云</button>
+          <button class="btn green" onclick="syncPull(true)">⬇️ 从云下载</button>
+          <button class="btn ghost" onclick="syncAuto=!syncAuto;saveSyncCfg();renderSync();">🔄 自动同步：${"ON"}</button>
+        </div>
+        <div style="display:flex;align-items:flex-end"><span id="syncTime" style="font-size:13px;color:var(--muted)"></span></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="exportAll()">📦 导出备份文件</button>
+        <button class="btn ghost sm" onclick="document.getElementById("importFile2").click()">📥 导入备份文件</button>
+        <button class="btn ghost sm" onclick="showGetLink()">📱 怎么在手机/平板上打开？</button>
+        <button class="btn ghost sm danger" onclick="remoteDelete()">🗑️ 删除云端数据</button>
+        <input type="file" id="importFile2" accept=".json" style="display:none" onchange="importAll(event)">
+      </div>
+      <div id="syncLog" style="margin-top:14px;font-size:13px;color:var(--muted);white-space:pre-line"></div>
+    </div>
+
+    <div class="card">
+      <h3>🧭 三种同步方式，按你的情况选</h3>
+      <div class="grid3">
+        <div class="mini" style="border:3px solid #69db9e">
+          <div class="big">✅ 方式A：坚果云云同步（推荐）</div>
+          <div class="meta" style="line-height:1.8">电脑上填好一次 → 手机/平板打开<b>同一个网页</b> → 填同样的账号与同步码 → 下载。之后每次改动点一下"上传到云"，另一台点"从云下载"；开着自动同步则打开页面时自动拉取、改动后自动上传。<br><b>需要：</b>免费注册坚果云账号，并生成"应用密码"。适合手机/平板/电脑来回切换。</div>
+        </div>
+        <div class="mini" style="border:3px solid #ffd43b">
+          <div class="big">📦 方式B：备份文件手动同步（零注册）</div>
+          <div class="meta" style="line-height:1.8">电脑"导出备份"→ 通过微信/QQ/邮件发给自己 → 手机端"导入备份"。最省事、最稳，但不会自动更新，适合只是偶尔在平板上看一眼。</div>
+        </div>
+        <div class="mini" style="border:3px solid #4dabf7">
+          <div class="big">📌 方式C：把网页装成App</div>
+          <div class="meta" style="line-height:1.8">手机/平板用浏览器打开工作台地址后，选"添加到主屏幕"（iPhone 用 Safari 底部分享按钮→添加到主屏幕），桌面就会出现图标，用起来和App一样。<br><b>注意：</b>本地文件打开的地址各设备不同，所以走云同步时建议把 index.html 放到任意一个静态网页空间（或让元宝帮你部署），三台设备访问同一网址。</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:13px;color:#e8590c;background:#fff4e6;border-radius:14px;padding:12px 16px;line-height:1.8">
+        ⚠️ 小提醒：元宝账号同步的是<b>我们的聊天记录</b>，工作台本身是个独立网页，它的学习数据存在你自己的设备/云盘里，不会随元宝账号自动流转。<br>
+        ⚠️ 两台设备同时离线都改了数据：上传时以最后上传的那台为准，所以换设备前先点一次"从云下载"。
+      </div>
+    </div>
+  </section>
+
+  <footer>  <footer>
+    🌷 数据都保存在你自己的浏览器本地，安心使用 · 元宝备考工作台陪你自律打卡 🌷
+    <div class="sync-actions" style="margin-top:8px"><span id="syncTime2" style="font-size:12px"></span><br><button class="btn ghost sm" onclick="exportAll()">📦 导出备份</button> <button class="btn ghost sm" onclick="document.getElementById('importFile').click()">📥 导入备份</button> <button class="btn ghost sm danger" onclick="clearAll()">🗑️ 清空全部</button> <button class="btn ghost sm" onclick="goSync()">☁️ 多端同步</button></div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 通用弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据层 ================= */
+const SUBJECTS = [
+  {id:"gwy", name:"甘肃省考", cls:"s-gwy", color:"#ff7eb3", emoji:"🏛️"},
+  {id:"kj",  name:"初级会计", cls:"s-kj",  color:"#4dabf7", emoji:"📗"},
+  {id:"cpa", name:"注册会计师", cls:"s-cpa", color:"#ffb454", emoji:"📘"},
+  {id:"zss", name:"税务师", cls:"s-zss", color:"#51cf66", emoji:"📙"},
+  {id:"ky",  name:"税务考研", cls:"s-ky",  color:"#b197fc", emoji:"🎓"},
+];
+// 默认考试目标（可按用户说明的考试时间）
+const DEFAULT_EXAMS = [
+  {id:"gwy", name:"甘肃省公务员省考", date:"2027-03-14", emoji:"🏛️", grad:"linear-gradient(135deg,#ff9ecd,#ff7eb3)"},
+  {id:"kj",  name:"初级会计",         date:"2027-05-15", emoji:"📗", grad:"linear-gradient(135deg,#74c0fc,#4dabf7)"},
+  {id:"cpa", name:"注册会计师(3科)",  date:"2027-08-28", emoji:"📘", grad:"linear-gradient(135deg,#ffc078,#ff922b)"},
+  {id:"zss", name:"税务师(3科)",      date:"2027-11-13", emoji:"📙", grad:"linear-gradient(135deg,#69db9e,#26c281)"},
+  {id:"ky",  name:"2028税务专业考研", date:"2027-12-18", emoji:"🎓", grad:"linear-gradient(135deg,#c3b3ff,#a78bfa)"},
+];
+
+const KEY = "yb_study_dashboard_v1";
+let DB = load();
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); DB.__t = DB.__t||0; onLocalChange(); }
+
+/* ================= ☁️ 多端同步引擎 ================= */
+const SYNC_KEY="yb_study_sync_cfg_v1";
+const CFG_KEYS=["courses","focus","wrong","words","exams","plans","examGoals"];
+let syncCfg={mode:"off",url:"https://dav.jianguoyun.com/dav/",user:"",pass:"",secret:""};
+let syncAuto=true, syncBusy=false, lastSyncAt=0;
+try{ const c=JSON.parse(localStorage.getItem(SYNC_KEY)); if(c) syncCfg=Object.assign(syncCfg,c);}catch(e){}
+try{ const a=localStorage.getItem(SYNC_KEY+"_auto"); if(a!=null) syncAuto=(a==="1"); }catch(e){}
+
+function saveSyncCfg(){ localStorage.setItem(SYNC_KEY,JSON.stringify(syncCfg)); localStorage.setItem(SYNC_KEY+"_auto",syncAuto?"1":"0"); }
+function setSyncMode(m){ syncCfg.mode=m; saveSyncCfg(); renderSync(); if(m==="webdav"&&!syncCfg.url) {syncCfg.url="https://dav.jianguoyun.com/dav/";saveSyncCfg();fillSyncForm();} }
+function fillSyncForm(){ const set=(id,v)=>{const el=document.getElementById(id); if(el) el.value=v||"";}; set("syncMode",syncCfg.mode); set("davUrl",syncCfg.url); set("davUser",syncCfg.user); set("davPass",syncCfg.pass); set("syncSecret",syncCfg.secret); }
+function syncCfgFromForm(){ saveSyncCfg(); }
+function goSync(){ document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.toggle("active",x.dataset.v==="sync")); document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id==="v-sync")); renderSync(); window.scrollTo(0,0); }
+
+/* --- 简易加密（同步码派生密钥，AES-GCM 风格用纯 JS 实现太重，这里用 XOR+AES 替代：用 Web Crypto AES-GCM） --- */
+ async function _key(){
+  const enc=new TextEncoder();
+  const data=enc.encode("元宝备考工作台::"+(syncCfg.secret||""));
+  const h=await crypto.subtle.digest("SHA-256",data);
+  return crypto.subtle.importKey("raw",h,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+}
+async function encryptJSON(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await _key();
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(obj)));
+  const pkg={v:1,alg:"AES-GCM",iv:[...iv].join(","),data:btoa(String.fromCharCode(...new Uint8Array(ct)))};
+  return JSON.stringify(pkg);
+}
+async function decryptJSON(text){
+  const pkg=JSON.parse(text);
+  if(!pkg||pkg.v!==1) throw new Error("云端数据格式不对（可能是旧版本）");
+  const iv=new Uint8Array(pkg.iv.split(",").map(Number));
+  const k=await _key();
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},k,Uint8Array.from(atob(pkg.data),c=>c.charCodeAt(0)));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function davBase(){ let u=(syncCfg.url||"").trim(); if(!u.endsWith("/")) u+="/"; return u; }
+function remotePath(){ return davBase()+"元宝备考工作台/data.json"; }
+function davHeaders(extra){ const auth="Basic "+btoa(syncCfg.user+":"+syncCfg.pass); return Object.assign({"Authorization":auth},extra||{}); }
+function syncReady(){ return syncCfg.mode==="webdav" && syncCfg.user && syncCfg.pass && syncCfg.secret; }
+
+async function remoteDelete(){
+  if(!syncReady()){ toast("先填好同步设置"); return; }
+  if(!confirm("确定删除云端数据？本机数据会保留。")) return;
+  try{ await fetch(remotePath(),{method:"DELETE",headers:davHeaders()}); syncLog("🗑️ 云端数据已删除"); toast("云端数据已删除"); }catch(e){ syncLog("❌ 删除失败："+e.message); }
+}
+function syncLog(msg){ const el=document.getElementById("syncLog"); if(el) el.textContent=msg; }
+
+async function syncPush(manual){
+  if(!syncReady()){ if(manual) toast("请先在下方填完账号、应用密码和同步码"); return; }
+  if(syncBusy) return; syncBusy=true;
+  const chip0=document.querySelector("#syncBar .sync-chip"); const oldIcon=chip0&&chip0.innerHTML; if(chip0) chip0.innerHTML='⏳ 正在上传…';
+  try{
+    const body=await encryptJSON(DB);
+    const dir=davBase()+"元宝备考工作台/";
+    await fetch(dir,{method:"MKCOL",headers:davHeaders()}).catch(()=>{});
+    const res=await fetch(remotePath(),{method:"PUT",headers:davHeaders({"Content-Type":"application/json"}),body});
+    if(!res.ok) throw new Error("HTTP "+res.status+(res.status===401?"（账号或应用密码不对）":res.status===404?"（地址不对）":""));
+    lastSyncAt=Date.now(); localStorage.setItem(SYNC_KEY+"_last",String(lastSyncAt));
+    syncLog("⬆️ "+new Date().toLocaleString()+" 已上传："+CFG_KEYS.map(k=>(DB[k]||[]).length).join("/"));
+    if(manual) toast("☁️ 已上传到云端！");
+    renderSync();
+  }catch(e){ syncLog("❌ 上传失败："+e.message+"\n（手机上如果打不开坚果云，先确认网络正常；电脑上传时用电脑网络）"); if(manual) toast("上传失败，见下方提示"); }
+  syncBusy=false;
+  setTimeout(renderSync,100);
+}
+async function syncPull(manual){
+  if(!syncReady()){ if(manual) toast("请先填完同步设置"); return; }
+  if(syncBusy) return;
+  if(manual && !confirm("将用云端数据覆盖本机当前数据（本机现有数据会先自动存一份到本地备份），确定？")) return;
+  syncBusy=true;
+  const chip1=document.querySelector("#syncBar .sync-chip"); const oldIcon1=chip1&&chip1.innerHTML; if(chip1) chip1.innerHTML='⏳ 正在下载…';
+  try{
+    const res=await fetch(remotePath(),{headers:davHeaders({"Cache-Control":"no-cache"})});
+    if(res.status===404){ syncLog("☁️ 云端还没有数据，先在已记录数据的那台设备点一次「上传到云」"); if(manual) toast("云端暂无数据"); syncBusy=false; return; }
+    if(!res.ok) throw new Error("HTTP "+res.status+(res.status===401?"（账号或应用密码不对）":""));
+    const remote=await decryptJSON(await res.text());
+    localStorage.setItem(KEY+"_localbak_"+Date.now(),JSON.stringify(DB));
+    const base=defaultDB(); const next=Object.assign(base,remote);
+    CFG_KEYS.forEach(k=>{
+      if(!Array.isArray(next[k])) { next[k]=base[k]; return; }
+      if(["courses","wrong","words"].includes(k)){
+        const seen=new Set(next[k].map(x=>JSON.stringify(x)));
+        (DB[k]||[]).forEach(x=>{ const key=JSON.stringify(x); if(!seen.has(key)){ seen.add(key); next[k].push(x); } });
+      }else{
+        const rk=new Set(next[k].map(x=>x&&x.id));
+        (DB[k]||[]).forEach(x=>{ if(x&&x.id&&!rk.has(x.id)){ next[k].push(x); rk.add(x.id); } });
+      }
+    });
+    DB=next; save(); fillSubjSelects(); refreshAll();
+    lastSyncAt=Date.now(); localStorage.setItem(SYNC_KEY+"_last",String(lastSyncAt));
+    syncLog("⬇️ "+new Date().toLocaleString()+" 已从云端下载并更新本机数据");
+    if(manual) toast("📥 已同步云端数据！");
+    renderSync();
+  }catch(e){ syncLog("❌ 下载失败："+e.message+"\n（最常见原因：同步码和其他设备不一致、云端数据为空）"); if(manual) toast("下载失败，见下方提示"); }
+  syncBusy=false;
+}
+let _changeTimer=null;
+function onLocalChange(){
+  if(!syncReady()||!syncAuto) return;
+  clearTimeout(_changeTimer);
+  _changeTimer=setTimeout(()=>syncPush(false),2500);
+}
+function renderSync(){
+  fillSyncForm();
+  const bar=document.getElementById("syncBar");
+  const st=document.getElementById("syncTime");
+  let chip="";
+  if(syncCfg.mode==="off"){
+    chip='<span class="sync-chip warn" onclick="goSync()">💾 本地模式：数据只在本机 · 点击开启云同步</span>';
+  }else if(!syncReady()){
+    chip='<span class="sync-chip err" onclick="goSync()">⚠️ 云同步未配置完成 · 点击去设置</span>';
+  }else{
+    chip='<span class="sync-chip ok" onclick="goSync()">☁️ 云同步已开启 · '+(syncAuto?"自动":"手动")+' · <span onclick="event.stopPropagation();syncPull(true)" style="text-decoration:underline">下载</span> / <span onclick="event.stopPropagation();syncPush(true)" style="text-decoration:underline">上传</span></span>';
+  }
+  bar.innerHTML=chip;
+  if(st) st.textContent=lastSyncAt?("上次云端同步："+new Date(lastSyncAt).toLocaleString()):"还没有和云端同步过";
+  const btn=document.querySelector('#v-sync .btn.ghost');
+  if(btn) btn.textContent="🔄 自动同步："+(syncAuto?"已开启（改动2.5秒后自动上传，打开页面自动下载）":"已关闭（只手动）");
+}
+function showGetLink(){
+  alert("把工作台网页弄到手机/平板的办法：\n\n1）最简单：把这份 index.html 发到手机（微信文件传输助手/网盘），用手机浏览器打开；若要云同步，先在电脑上把数据「上传到云」，手机打开后下载。\n\n2）更省事（推荐）：把 index.html 放到任意静态网页空间（或个人服务器）得到一个 https 网址，三台设备都打开同一个网址，就能一键同步。需要的话让元宝帮你生成部署步骤。\n\n3）打开后：浏览器菜单 →「添加到主屏幕」，就像App一样用了。");
+}
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function subjById(id){ return SUBJECTS.find(s=>s.id===id)||SUBJECTS[0]; }
+function esc(s){ return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* ================= 导航 ================= */
+document.querySelectorAll("#tabs .tab").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(x=>x.classList.remove("active","show"));
+    b.classList.add("active");
+    const v=document.getElementById("v-"+b.dataset.v);
+    v.classList.add("show");
+    refreshAll();
+  };
+});
+
+/* ================= 弹窗 ================= */
+function openModal(html){ document.getElementById("modalBody").innerHTML=html; document.getElementById("modalMask").classList.add("show"); }
+function closeModal(){ document.getElementById("modalMask").classList.remove("show"); }
+document.getElementById("modalMask").addEventListener("click",e=>{ if(e.target.id==="modalMask") closeModal(); });
+
+/* ================= 填充科目下拉 ================= */
+function fillSubjSelects(){
+  const opts = SUBJECTS.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join("");
+  ["cSubj","wSubj","pomoSubj","eSubj","pSubj"].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.innerHTML=opts;
+  });
+  // 单词来源：科目 + 通用
+  const wopts = opts + `<option value="other">📕 其他/通用</option>`;
+  const ws=document.getElementById("wdSrc"); if(ws) ws.innerHTML=wopts;
+  // 错题筛选
+  const wf=document.getElementById("wrongFilter");
+  if(wf) wf.innerHTML = `<option value="all">📚 全部科目</option>`+opts;
+  const pf=document.getElementById("planSubjFilter");
+  if(pf && !pf.dataset.filled){ pf.innerHTML=`<option value="all">📚 全部科目</option>`+opts; pf.dataset.filled="1"; }
+  const wsf=document.getElementById("wordSrcFilter");
+  if(wsf && !wsf.dataset.filled){ wsf.innerHTML=`<option value="all">📚 全部来源</option>`+opts+`<option value="other">📕 其他/通用</option>`; wsf.dataset.filled="1"; }
+}
+
+/* ================= 课表 ================= */
+let calMode="week";
+let calAnchor=new Date(); // 当前查看的日期（周/月锚点）
+
+function addCourse(){
+  const title=document.getElementById("cTitle").value.trim();
+  const subj=document.getElementById("cSubj").value;
+  const date=document.getElementById("cDate").value;
+  const start=document.getElementById("cStart").value;
+  const end=document.getElementById("cEnd").value;
+  if(!title){ toast("请填写课程名称～"); return; }
+  if(!date){ toast("请选择日期～"); return; }
+  DB.courses.push({id:uid(),title,subj,date,start,end});
+  save();
+  document.getElementById("cTitle").value="";
+  // 锚点跳到该课日期
+  calAnchor=new Date(date+"T00:00:00");
+  refreshAll();
+  toast("✅ 已排入课表！");
+}
+function delCourse(id){ if(!confirm("删除这节课？"))return; DB.courses=DB.courses.filter(c=>c.id!==id); save(); refreshAll(); toast("已删除"); }
+
+function setCalMode(m){
+  calMode=m;
+  document.getElementById("modeWeek").classList.toggle("on",m==="week");
+  document.getElementById("modeMonth").classList.toggle("on",m==="month");
+  document.getElementById("weekView").style.display=m==="week"?"block":"none";
+  document.getElementById("monthView").style.display=m==="month"?"block":"none";
+  renderCalendar();
+}
+function shiftDate(dir){
+  if(calMode==="week"){ calAnchor.setDate(calAnchor.getDate()+7*dir); }
+  else{ calAnchor.setMonth(calAnchor.getMonth()+dir); }
+  renderCalendar();
+}
+function goToday(){ calAnchor=new Date(); renderCalendar(); }
+
+function coursesOn(dateStr){ return DB.courses.filter(c=>c.date===dateStr).sort((a,b)=>a.start.localeCompare(b.start)); }
+function evHTML(c){
+  const s=subjById(c.subj);
+  return `<div class="ev" style="background:${s.color}"><b>${esc(c.title)}</b><br><span class="t">${c.start}-${c.end} · ${s.name}</span></div>`;
+}
+const DOW=["周日","周一","周二","周三","周四","周五","周六"];
+
+function startOfWeek(d){ const x=new Date(d); const day=x.getDay(); x.setDate(x.getDate()-day); return x; }
+function fmtDate(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+function renderCalendar(){
+  if(calMode==="week") renderWeek(); else renderMonth();
+}
+function renderWeek(){
+  const start=startOfWeek(calAnchor);
+  const end=new Date(start); end.setDate(start.getDate()+6);
+  document.getElementById("calLabel").textContent=`${fmtDate(start).slice(5)} ~ ${fmtDate(end).slice(5)}`;
+  const slots=["08:00","10:00","12:00","14:00","16:00","18:00","20:00","22:00"];
+  let html=`<div class="week-grid"><div class="wk-head" style="background:#f5f3ff;color:#a78bfa">时间</div>`;
+  const days=[];
+  for(let i=0;i<7;i++){ const d=new Date(start); d.setDate(start.getDate()+i); days.push(d); }
+  days.forEach(d=>{ const isT=fmtDate(d)===fmtDate(new Date());
+    html+=`<div class="wk-head" style="${isT?'background:linear-gradient(120deg,#ffd6ec,#ffc9e8);color:#e0559f':''}">${DOW[d.getDay()]} ${d.getMonth()+1}/${d.getDate()}</div>`; });
+  // 时间行
+  for(let r=0;r<slots.length;r++){
+    const t=slots[r]; const tEnd=r<slots.length-1?slots[r+1]:"23:59";
+    html+=`<div class="wk-time">${t}<br>—<br>${r<slots.length-1?slots[r+1]:"24:00"}</div>`;
+    days.forEach(d=>{
+      const ds=fmtDate(d);
+      const list=coursesOn(ds).filter(c=> c.start<tEnd && (c.end||"23:59")>t );
+      html+=`<div class="wk-cell" data-ds="${ds}">${list.map(evHTML).join("")}</div>`;
+    });
+  }
+  html+=`</div>`;
+  document.getElementById("weekView").innerHTML=html;
+}
+function renderMonth(){
+  const y=calAnchor.getFullYear(), m=calAnchor.getMonth();
+  document.getElementById("calLabel").textContent=`${y} 年 ${m+1} 月`;
+  const first=new Date(y,m,1); const startDay=first.getDay();
+  const start=new Date(first); start.setDate(1-startDay);
+  let html=`<div class="cal-grid">`;
+  DOW.forEach(d=>html+=`<div class="cal-dow">${d}</div>`);
+  const todayStr=fmtDate(new Date());
+  for(let i=0;i<42;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const ds=fmtDate(d); const other=d.getMonth()!==m;
+    const list=coursesOn(ds);
+    html+=`<div class="cal-cell ${other?'other':''} ${ds===todayStr?'today':''}" data-ds="${ds}">
+      <div class="d-num">${d.getDate()}</div>${list.map(evHTML).join("")}</div>`;
+    if(i>=34 && d.getMonth()!==m && d.getDate()>7) break;
+  }
+  html+=`</div>`;
+  document.getElementById("monthView").innerHTML=html;
+}
+function renderCourseList(){
+  const box=document.getElementById("courseList");
+  const list=[...DB.courses].sort((a,b)=> (a.date+a.start).localeCompare(b.date+b.start));
+  if(!list.length){ box.innerHTML=`<div class="empty"><span class="e">📭</span>还没有课程，去上面排一节课吧～</div>`; return; }
+  box.innerHTML=list.map(c=>{
+    const s=subjById(c.subj);
+    return `<div class="item" style="border-left-color:${s.color}">
+      <button class="del" onclick="delCourse('${c.id}')">✕</button>
+      <b>${esc(c.title)}</b>
+      <div class="meta">📆 ${c.date} · ⏰ ${c.start}-${c.end} · <span class="subj-tag ${s.cls}">${s.name}</span></div>
+    </div>`;
+  }).join("");
+}
+
+/* ================= 番茄钟 ================= */
+const POMO={focus:25*60, short:5*60, long:15*60};
+let pomoMode="focus", pomoLeft=POMO.focus, pomoTimer=null;
+function fmtTime(s){ const m=Math.floor(s/60), ss=s%60; return String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
+function setPomo(m){
+  if(pomoTimer) { toast("请先暂停当前计时"); return; }
+  pomoMode=m; pomoLeft=POMO[m];
+  document.getElementById("pmFocus").classList.toggle("on",m==="focus");
+  document.getElementById("pmShort").classList.toggle("on",m==="short");
+  document.getElementById("pmLong").classList.toggle("on",m==="long");
+  updatePomoDisplay();
+}
+function updatePomoDisplay(){
+  document.getElementById("pomoDisplay").textContent=fmtTime(pomoLeft);
+  const tips={focus:"专注25分钟，然后休息一下吧 ☕",short:"短休息5分钟，放松眼睛 👀",long:"长休息15分钟，起来走走 🚶‍♀️"};
+  document.getElementById("pomoTip").textContent=tips[pomoMode];
+}
+function pomoToggle(){
+  const btn=document.getElementById("pomoStart");
+  if(pomoTimer){
+    clearInterval(pomoTimer); pomoTimer=null; btn.textContent="▶ 继续"; btn.className="btn pink";
+  }else{
+    btn.textContent="⏸ 暂停"; btn.className="btn orange";
+    pomoTimer=setInterval(()=>{
+      pomoLeft--;
+      if(pomoLeft<0){
+        clearInterval(pomoTimer); pomoTimer=null;
+        if(pomoMode==="focus"){
+          const subj=document.getElementById("pomoSubj").value;
+          DB.focus.push({id:uid(),subj,minutes:25,mode:"focus",ts:Date.now()});
+          save();
+          toast("🍅 番茄完成！+25 分钟，太棒啦！");
+          try{ beep(); }catch(e){}
+        }else{ toast("休息结束， ready again 💪"); }
+        pomoLeft=POMO[pomoMode]; btn.textContent="▶ 开始专注"; btn.className="btn pink";
+        refreshAll();
+      }
+      updatePomoDisplay();
+    },1000);
+  }
+}
+function pomoReset(){
+  if(pomoTimer){ clearInterval(pomoTimer); pomoTimer=null; }
+  pomoLeft=POMO[pomoMode]; updatePomoDisplay();
+  const btn=document.getElementById("pomoStart"); btn.textContent="▶ 开始专注"; btn.className="btn pink";
+}
+function manualAdd(){
+  openModal(`<h3>✍️ 手动补录学习时长</h3>
+    <div class="field"><label>科目</label><select id="maSubj">${SUBJECTS.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join("")}</select></div>
+    <div class="field"><label>学习时长（分钟）</label><input type="number" id="maMin" value="30" min="1"></div>
+    <div class="field"><label>日期</label><input type="date" id="maDate" value="${fmtDate(new Date())}"></div>
+    <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" onclick="doManualAdd()">保存</button><button class="btn ghost" onclick="closeModal()">取消</button></div>`);
+}
+function doManualAdd(){
+  const subj=document.getElementById("maSubj").value;
+  const minutes=parseInt(document.getElementById("maMin").value)||0;
+  const date=document.getElementById("maDate").value;
+  if(minutes<=0){ toast("请输入有效时长"); return; }
+  const ts = date? new Date(date+"T12:00:00").getTime() : Date.now();
+  DB.focus.push({id:uid(),subj,minutes,mode:"manual",ts});
+  save(); closeModal(); refreshAll(); toast("✅ 已补录 "+minutes+" 分钟");
+}
+function beep(){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.connect(g); g.connect(ctx.destination); o.frequency.value=880; o.type="sine";
+  g.gain.setValueAtTime(0.001,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.3,ctx.currentTime+0.05);
+  o.start(); setTimeout(()=>{ g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.6); o.stop(ctx.currentTime+0.7); },500);
+}
+
+/* 统计计算 */
+function sumBySubject(){
+  const map={}; SUBJECTS.forEach(s=>map[s.id]=0);
+  DB.focus.forEach(f=>{ map[f.subj]=(map[f.subj]||0)+(f.minutes||0); });
+  return map;
+}
+function dayKey(ts){ const d=new Date(ts); return fmtDate(d); }
+function minutesOnDay(dateStr){ return DB.focus.filter(f=>dayKey(f.ts)===dateStr).reduce((a,f)=>a+(f.minutes||0),0); }
+function startOfWeekMs(){ const s=startOfWeek(new Date()); s.setHours(0,0,0,0); return s.getTime(); }
+
+function renderFocusPanel(){
+  document.getElementById("todayMin").textContent=minutesOnDay(fmtDate(new Date()));
+  document.getElementById("todayPomo").textContent=DB.focus.filter(f=>f.mode==="focus"&&dayKey(f.ts)===fmtDate(new Date())).length;
+  const wk=DB.focus.filter(f=>f.ts>=startOfWeekMs()).reduce((a,f)=>a+(f.minutes||0),0);
+  document.getElementById("weekMin").textContent=wk;
+  document.getElementById("totalPomo").textContent=DB.focus.filter(f=>f.mode==="focus").length;
+  // 最近记录
+  const recent=[...DB.focus].sort((a,b)=>b.ts-a.ts).slice(0,20);
+  const box=document.getElementById("focusRecent");
+  if(!recent.length){ box.innerHTML=`<div class="empty"><span class="e">🍅</span>还没有专注记录，开始你的第一个番茄吧！</div>`; return; }
+  box.innerHTML=recent.map(f=>{
+    const s=subjById(f.subj);
+    const dt=new Date(f.ts);
+    const label=f.mode==="focus"?"🍅 番茄":(f.mode==="manual"?"✍️ 补录":"☕ 休息");
+    return `<div class="item" style="border-left-color:${s.color}">
+      <button class="del" onclick="delFocus('${f.id}')">✕</button>
+      <b>${label} · ${f.minutes} 分钟</b>
+      <div class="meta">${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")} · <span class="subj-tag ${s.cls}">${s.name}</span></div>
+    </div>`;
+  }).join("");
+}
+function delFocus(id){ DB.focus=DB.focus.filter(f=>f.id!==id); save(); refreshAll(); }
+
+/* ================= 学习统计 ================= */
+function renderStats(){
+  const total=DB.focus.reduce((a,f)=>a+(f.minutes||0),0);
+  const totalH=(total/60).toFixed(1);
+  const days=new Set(DB.focus.map(f=>dayKey(f.ts))).size;
+  const pomo=DB.focus.filter(f=>f.mode==="focus").length;
+  const avg= days? Math.round(total/days):0;
+  const cards=[
+    {cls:"bg-pink",num:totalH,lbl:"累计学习(小时)",emo:"⏰"},
+    {cls:"bg-teal",num:DB.focus.length,lbl:"专注次数",emo:"🎯"},
+    {cls:"bg-orange",num:pomo,lbl:"完成番茄数",emo:"🍅"},
+    {cls:"bg-purple",num:days,lbl:"累计打卡天数",emo:"📆"},
+    {cls:"bg-blue",num:avg,lbl:"日均专注(分钟)",emo:"📈"},
+    {cls:"bg-yellow",num:DB.wrong.length,lbl:"错题总数",emo:"📝"},
+    {cls:"bg-pink",num:DB.words.length,lbl:"已背单词",emo:"🔤"},
+    {cls:"bg-teal",num:DB.plans.filter(p=>p.done).length,lbl:"完成任务",emo:"✅"},
+  ];
+  document.getElementById("statCards").innerHTML=cards.map(c=>`<div class="stat-box ${c.cls}"><div class="num">${c.num}</div><div class="lbl">${c.lbl}</div><div class="emo">${c.emo}</div></div>`).join("");
+
+  // 科目占比
+  const sm=sumBySubject();
+  const maxV=Math.max(1,...Object.values(sm));
+  const totalAll=Object.values(sm).reduce((a,b)=>a+b,0)||1;
+  document.getElementById("subjectBreakdown").innerHTML=SUBJECTS.map(s=>{
+    const v=sm[s.id]||0; const pct=Math.round(v/totalAll*100);
+    return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>${s.emoji} ${s.name}</span><span>${v} 分钟 · ${pct}%</span></div>
+      <div class="bar"><i style="width:${v/maxV*100}%;background:linear-gradient(90deg,${s.color},#ffe0f0)"></i></div></div>`;
+  }).join("");
+
+  // 14 天趋势
+  const chart=document.getElementById("trendChart");
+  let bars=""; const vals=[];
+  for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const ds=fmtDate(d); const m=minutesOnDay(ds); vals.push(m); }
+  const mx=Math.max(1,...vals);
+  for(let i=13;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i); const ds=fmtDate(d); const m=minutesOnDay(ds);
+    const h=Math.max(4,Math.round(m/mx*130));
+    bars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:150px">
+      <div style="font-size:10px;color:#ff7eb3;font-weight:700">${m||""}</div>
+      <div title="${m}分钟" style="width:70%;height:${h}px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#ffb3d9,#a78bfa)"></div>
+      <div style="font-size:10px;color:#aaa;margin-top:5px">${d.getMonth()+1}/${d.getDate()}</div></div>`;
+  }
+  chart.innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end">${bars}</div>`;
+
+  // 明细表
+  const rows=SUBJECTS.map(s=>{const v=sm[s.id]||0;return `<tr><td>${s.emoji} <span class="subj-tag ${s.cls}">${s.name}</span></td><td>${v} 分钟</td><td>${(v/60).toFixed(2)} 小时</td><td>${totalAll?Math.round(v/totalAll*100):0}%</td></tr>`;}).join("");
+  document.getElementById("allSubjectTable").innerHTML=`<table><thead><tr><th>科目</th><th>累计分钟</th><th>累计小时</th><th>占比</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ================= 首页 ================= */
+function renderHome(){
+  // 倒计时
+  const box=document.getElementById("countdownBox");
+  const today=new Date(); today.setHours(0,0,0,0);
+  box.innerHTML=DB.examGoals.map(e=>{
+    const t=new Date(e.date+"T00:00:00");
+    const diff=Math.round((t-today)/86400000);
+    const txt= diff>0? `${diff}<span class="unit"> 天</span>`:(diff===0?`<span class="unit">就是今天！</span>`:`<span class="unit">已结束</span>`);
+    return `<div class="cd-card" style="background:${e.grad}"><div class="name">${e.emoji} ${esc(e.name)}</div><div class="days">${txt}</div><div class="date">📆 ${e.date}</div><div class="emo">${e.emoji}</div></div>`;
+  }).join("");
+
+  const total=DB.focus.reduce((a,f)=>a+(f.minutes||0),0);
+  const days=new Set(DB.focus.map(f=>dayKey(f.ts))).size;
+  const hs=[
+    {cls:"bg-pink",num:(total/60).toFixed(1),lbl:"累计学习小时",emo:"⏰"},
+    {cls:"bg-teal",num:DB.words.length,lbl:"已背单词",emo:"🔤"},
+    {cls:"bg-orange",num:DB.wrong.length,lbl:"错题收录",emo:"📝"},
+    {cls:"bg-purple",num:days,lbl:"打卡天数",emo:"🔥"},
+  ];
+  document.getElementById("homeStats").innerHTML=hs.map(c=>`<div class="stat-box ${c.cls}"><div class="num">${c.num}</div><div class="lbl">${c.lbl}</div><div class="emo">${c.emo}</div></div>`).join("");
+
+  // 各科时长
+  const sm=sumBySubject(); const mxv=Math.max(1,...Object.values(sm)); const tot=Object.values(sm).reduce((a,b)=>a+b,0)||1;
+  document.getElementById("homeSubjectTime").innerHTML=SUBJECTS.map(s=>{const v=sm[s.id]||0;return `<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>${s.emoji} ${s.name}</span><span>${v}分 / ${Math.round(v/tot*100)}%</span></div><div class="bar"><i style="width:${v/mxv*100}%;background:linear-gradient(90deg,${s.color},#fff0f8)"></i></div></div>`;}).join("");
+
+  // 近期打卡
+  const recent=[...DB.focus].sort((a,b)=>b.ts-a.ts).slice(0,8);
+  const hc=document.getElementById("homeCheckin");
+  if(!recent.length) hc.innerHTML=`<div class="empty"><span class="e">🌱</span>还没有记录，去专注一个番茄开始打卡吧！</div>`;
+  else hc.innerHTML=recent.map(f=>{const s=subjById(f.subj);const d=new Date(f.ts);return `<div class="item" style="border-left-color:${s.color}"><b>+${f.minutes} 分钟</b><div class="meta">${d.getMonth()+1}/${d.getDate()} · ${s.name}</div></div>`;}).join("");
+
+  // 勋章
+  renderBadges(total,days);
+}
+function renderBadges(total,days){
+  const pomo=DB.focus.filter(f=>f.mode==="focus").length;
+  const defs=[
+    {i:"🌱",t:"第一滴墨水",ok:DB.focus.length>=1,desc:"完成第一次专注"},
+    {i:"🍅",t:"番茄新手",ok:pomo>=1,desc:"完成1个番茄"},
+    {i:"🔥",t:"坚持一周",ok:days>=7,desc:"累计打卡7天"},
+    {i:"💪",t:"专注达人",ok:pomo>=20,desc:"完成20个番茄"},
+    {i:"⏰",t:"10小时达人",ok:total>=600,desc:"累计学习10小时"},
+    {i:"📝",t:"错题猎人",ok:DB.wrong.length>=10,desc:"收录10道错题"},
+    {i:"🔤",t:"词汇积累",ok:DB.words.length>=50,desc:"背熟50个单词"},
+    {i:"👑",t:"百词王者",ok:DB.words.length>=100,desc:"背熟100个单词"},
+    {i:"📅",t:"计划执行者",ok:DB.plans.filter(p=>p.done).length>=10,desc:"完成10个任务"},
+    {i:"🏆",t:"百日筑基",ok:days>=30,desc:"累计打卡30天"},
+  ];
+  document.getElementById("badgeBox").innerHTML=defs.map(b=>`<div class="badge ${b.ok?'earned':''}" title="${b.desc}"><div class="bi">${b.ok?b.i:"🔒"}</div><div class="bt">${b.t}</div></div>`).join("");
+}
+
+/* ================= 错题本 ================= */
+let wrongMask="all";
+function addWrong(){
+  const subj=document.getElementById("wSubj").value;
+  const tag=document.getElementById("wTag").value.trim();
+  const q=document.getElementById("wQ").value.trim();
+  const a=document.getElementById("wA").value.trim();
+  const note=document.getElementById("wNote").value.trim();
+  if(!q){ toast("请填写题目内容～"); return; }
+  DB.wrong.push({id:uid(),subj,tag,q,a,note,ts:Date.now(),mastered:false});
+  save();
+  ["wTag","wQ","wA","wNote"].forEach(id=>document.getElementById(id).value="");
+  refreshAll(); toast("✅ 已存入错题本！");
+}
+function toggleMaster(id){ const w=DB.wrong.find(x=>x.id===id); if(w){ w.mastered=!w.mastered; save(); refreshAll(); toast(w.mastered?"🎉 标记为已掌握！":"已取消掌握标记"); } }
+function delWrong(id){ if(!confirm("删除这道错题？"))return; DB.wrong=DB.wrong.filter(w=>w.id!==id); save(); refreshAll(); toast("已删除"); }
+
+function renderWrong(){
+  const subjFilter=document.getElementById("wrongFilter").value;
+  const kw=(document.getElementById("wrongSearch").value||"").toLowerCase();
+  // chips
+  const chips=[{id:"all",name:"全部"},{id:"new",name:"📌 待攻克"},{id:"mastered",name:"✅ 已掌握"},...SUBJECTS.map(s=>({id:s.id,name:s.emoji+" "+s.name}))];
+  document.getElementById("wrongChips").innerHTML=chips.map(c=>`<span class="chip ${wrongMask===c.id?'on':''}" onclick="wrongMask='${c.id}';renderWrong()">${c.name}</span>`).join("");
+
+  let list=[...DB.wrong];
+  if(subjFilter!=="all") list=list.filter(w=>w.subj===subjFilter);
+  if(wrongMask==="new") list=list.filter(w=>!w.mastered);
+  else if(wrongMask==="mastered") list=list.filter(w=>w.mastered);
+  else if(wrongMask!=="all") list=list.filter(w=>w.subj===wrongMask);
+  if(kw) list=list.filter(w=>(w.q+w.a+(w.tag||"")).toLowerCase().includes(kw));
+  list.sort((a,b)=>b.ts-a.ts);
+
+  const box=document.getElementById("wrongList");
+  if(!list.length){ box.innerHTML=`<div class="empty"><span class="e">📖</span>这里还没有错题，保持住！或录入你的第一道错题～</div>`; return; }
+  box.innerHTML=list.map(w=>{
+    const s=subjById(w.subj);
+    return `<div class="item" style="border-left-color:${s.color};${w.mastered?'opacity:.62':''}">
+      <button class="del" onclick="delWrong('${w.id}')">✕</button>
+      <button class="edit" onclick="toggleMaster('${w.id}')" title="标记掌握">${w.mastered?'↺':'✅'}</button>
+      <span class="subj-tag ${s.cls}">${s.name}</span> ${w.tag?`<b style="margin-left:6px">#${esc(w.tag)}</b>`:""} ${w.mastered?'<span style="color:#51cf66;font-weight:700">· 已掌握</span>':""}
+      <div class="qa" style="margin-top:10px">
+        <div class="q-title">❓ 题目</div>
+        <div>${esc(w.q).replace(/\n/g,"<br>")}</div>
+        <button class="toggle" onclick="this.parentNode.querySelector('.ans').style.display=(this.parentNode.querySelector('.ans').style.display==='block'?'none':'block')">👁️ 显示/隐藏答案解析</button>
+        <div class="ans" style="display:none">
+          <div class="q-block"><b>✅ 答案&解析：</b><br>${esc(w.a).replace(/\n/g,"<br>")||"（未填写）"}</div>
+          ${w.note?`<div class="q-block"><b>💭 错因：</b>${esc(w.note)}</div>`:""}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ================= 单词本 ================= */
+let wordView="grid";
+function addWord(){
+  const word=document.getElementById("wdWord").value.trim();
+  const mean=document.getElementById("wdMean").value.trim();
+  const src=document.getElementById("wdSrc").value;
+  if(!word){ toast("请填写单词～"); return; }
+  DB.words.push({id:uid(),word,mean,src,ts:Date.now()});
+  save();
+  document.getElementById("wdWord").value=""; document.getElementById("wdMean").value="";
+  refreshAll();
+  toast("🎉 又拿下 1 个单词！累计 "+DB.words.length+" 个！");
+}
+function delWord(id){ DB.words=DB.words.filter(w=>w.id!==id); save(); refreshAll(); }
+function setWordView(v,btn){ wordView=v; document.querySelectorAll('#v-words .chip').forEach((c,i)=>{}); btn.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); btn.classList.add('on'); renderWords(); }
+let shuffling=false;
+function shuffleWords(){ shuffling=!shuffling; toast(shuffling?"🔀 已进入随机复习模式":"🔙 已恢复正常排序"); renderWords(); }
+
+const wordColors=["linear-gradient(135deg,#a78bfa,#c3b3ff)","linear-gradient(135deg,#ff9ecd,#ffc4e0)","linear-gradient(135deg,#74c0fc,#a5d8ff)","linear-gradient(135deg,#69db9e,#b2f2bb)","linear-gradient(135deg,#ffc078,#ffe0a3)","linear-gradient(135deg,#63e6be,#c3fae8)"];
+function colorOf(str){ let h=0; for(const c of str) h=(h*31+c.charCodeAt(0))>>>0; return wordColors[h%wordColors.length]; }
+
+function renderWords(){
+  const total=DB.words.length;
+  // 今日新增
+  const todayStr=fmtDate(new Date());
+  const todayAdd=DB.words.filter(w=>dayKey(w.ts)===todayStr).length;
+  const srcCount={}; DB.words.forEach(w=>srcCount[w.src]=(srcCount[w.src]||0)+1);
+  const topSrc=Object.entries(srcCount).sort((a,b)=>b[1]-a[1])[0];
+  const stats=[
+    {cls:"bg-purple",num:total,lbl:"累计背熟单词",emo:"🔤"},
+    {cls:"bg-pink",num:todayAdd,lbl:"今日新背熟",emo:"✨"},
+    {cls:"bg-teal",num:Object.keys(srcCount).length,lbl:"覆盖词库数",emo:"📚"},
+    {cls:"bg-orange",num:topSrc?topSrc[1]:0,lbl:"最多词库量",emo:"🏆"},
+  ];
+  document.getElementById("wordStats").innerHTML=stats.map(c=>`<div class="stat-box ${c.cls}"><div class="num">${c.num}</div><div class="lbl">${c.lbl}</div><div class="emo">${c.emo}</div></div>`).join("");
+
+  const srcFilter=document.getElementById("wordSrcFilter").value;
+  const kw=(document.getElementById("wordSearch").value||"").toLowerCase();
+  let list=[...DB.words];
+  if(srcFilter!=="all") list=list.filter(w=>w.src===srcFilter);
+  if(kw) list=list.filter(w=>(w.word+w.mean).toLowerCase().includes(kw));
+  if(shuffling) list.sort(()=>Math.random()-0.5); else list.sort((a,b)=>b.ts-a.ts);
+
+  const box=document.getElementById("wordBox");
+  if(!list.length){ box.innerHTML=`<div class="empty"><span class="e">🔤</span>还没有单词，背熟一个就记一个吧！</div>`; return; }
+  if(wordView==="grid"){
+    box.innerHTML=`<div class="word-grid">${list.map(w=>{
+      const sName = w.src==="other"?"其他":(subjById(w.src).name);
+      return `<div class="word-card" style="background:${colorOf(w.word)}">
+        <button class="del" onclick="delWord('${w.id}')">✕</button>
+        <div class="w">${esc(w.word)}</div><div class="m">${esc(w.mean)||"—"}</div>
+        <div class="src">${esc(sName)}</div></div>`;}).join("")}</div>`;
+  }else{
+    box.innerHTML=`<table><thead><tr><th>单词</th><th>释义</th><th>来源</th><th>记录时间</th><th></th></tr></thead><tbody>${list.map(w=>{
+      const sName=w.src==="other"?"其他":subjById(w.src).name;
+      const d=new Date(w.ts);
+      return `<tr><td><b>${esc(w.word)}</b></td><td>${esc(w.mean)||"—"}</td><td><span class="subj-tag ${w.src==='other'?'s-ky':subjById(w.src).cls}">${sName}</span></td><td>${d.getMonth()+1}/${d.getDate()}</td><td><button class="del" style="color:#ff8f8f;border:none;background:none;cursor:pointer" onclick="delWord('${w.id}')">✕</button></td></tr>`;}).join("")}</tbody></table>`;
+  }
+}
+
+/* ================= 模考成绩 ================= */
+let examMask="all";
+function addExam(){
+  const subj=document.getElementById("eSubj").value;
+  const name=document.getElementById("eName").value.trim();
+  const date=document.getElementById("eDate").value;
+  const score=parseFloat(document.getElementById("eScore").value);
+  const full=parseFloat(document.getElementById("eFull").value)||100;
+  const pass=parseFloat(document.getElementById("ePass").value)||"";
+  const note=document.getElementById("eNote").value.trim();
+  if(!name){ toast("请填写考试名称～"); return; }
+  if(isNaN(score)){ toast("请填写得分～"); return; }
+  DB.exams.push({id:uid(),subj,name,date:date||fmtDate(new Date()),score,full,pass,note});
+  save();
+  ["eName","eScore","eNote"].forEach(id=>document.getElementById(id).value="");
+  refreshAll(); toast("📌 成绩已记录！");
+}
+function delExam(id){ if(!confirm("删除这条成绩？"))return; DB.exams=DB.exams.filter(e=>e.id!==id); save(); refreshAll(); }
+
+function renderExam(){
+  // 筛选 chips
+  const chips=[{id:"all",name:"全部科目"},...SUBJECTS.map(s=>({id:s.id,name:s.emoji+" "+s.name}))];
+  document.getElementById("examFilter").innerHTML=chips.map(c=>`<span class="chip ${examMask===c.id?'on':''}" onclick="examMask='${c.id}';renderExam()">${c.name}</span>`).join("");
+
+  let list=[...DB.exams];
+  if(examMask!=="all") list=list.filter(e=>e.subj===examMask);
+  list.sort((a,b)=>(a.date).localeCompare(b.date));
+
+  const chart=document.getElementById("examChart");
+  if(!list.length){ chart.innerHTML=`<div class="empty"><span class="e">📈</span>还没有成绩记录，考完一次就记一次，见证进步！</div>`; }
+  else{
+    // 按科目分组画趋势
+    const groups={}; list.forEach(e=>{(groups[e.subj]=groups[e.subj]||[]).push(e);});
+    let html="";
+    Object.entries(groups).forEach(([sid,arr])=>{
+      const s=subjById(sid);
+      const maxV=Math.max(...arr.map(e=>e.full));
+      let bars=arr.map(e=>{
+        const pct=Math.max(3,Math.round(e.score/maxV*140));
+        const rate=Math.round(e.score/e.full*100);
+        const passed=e.pass!==""? e.score>=e.pass : null;
+        const col= passed===null? s.color : (passed?"#51cf66":"#ff8787");
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:180px;min-width:70px">
+          <div style="font-size:13px;font-weight:800;color:${col}">${e.score}<span style="font-size:10px;color:#bbb;font-weight:600">/${e.full}</span></div>
+          <div title="${e.score}分" style="width:64%;height:${pct}px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,${col},#fff0f8)"></div>
+          <div style="font-size:10px;color:#aaa;margin-top:6px;text-align:center;line-height:1.3">${e.date.slice(5)}<br>${passed===null?"":(passed?"✅ 及格":"❌ 未过")}</div></div>`;
+      }).join("");
+      // 进步幅度
+      let delta="";
+      if(arr.length>=2){ const d=arr[arr.length-1].score-arr[0].score; delta=`<span style="font-size:12px;margin-left:10px;color:${d>=0?'#26c281':'#ff8787'};font-weight:700">${d>=0?"▲ +":"▼ "}${d} 分</span>`; }
+      html+=`<div style="margin-bottom:26px"><div style="font-weight:800;margin-bottom:12px">${s.emoji} <span class="subj-tag ${s.cls}">${s.name}</span> ${delta}</div><div style="display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding-bottom:6px">${bars}</div></div>`;
+    });
+    chart.innerHTML=html;
+  }
+
+  // 明细
+  const box=document.getElementById("examList");
+  let all=[...DB.exams].sort((a,b)=>b.date.localeCompare(a.date));
+  if(examMask!=="all") all=all.filter(e=>e.subj===examMask);
+  if(!all.length){ box.innerHTML=`<div class="empty"><span class="e">🧾</span>暂无成绩记录</div>`; return; }
+  box.innerHTML=`<table><thead><tr><th>日期</th><th>科目</th><th>考试</th><th>得分</th><th>得分率</th><th>复盘</th><th></th></tr></thead><tbody>${all.map(e=>{
+    const s=subjById(e.subj); const rate=Math.round(e.score/e.full*100);
+    const passed=e.pass!==""?(e.score>=e.pass):null;
+    return `<tr><td>${e.date}</td><td><span class="subj-tag ${s.cls}">${s.name}</span></td><td><b>${esc(e.name)}</b></td><td><b style="color:${passed===null?'#333':(passed?'#26c281':'#ff8787')}">${e.score}/${e.full}</b></td><td>${rate}%</td><td style="max-width:200px;font-size:12px;color:#888">${esc(e.note)||"—"}</td><td><button class="del" onclick="delExam('${e.id}')">✕</button></td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+
+/* ================= 复习计划 ================= */
+function renderPlanGoals(){
+  const box=document.getElementById("examGoalList");
+  box.innerHTML=DB.examGoals.map((e,i)=>`
+    <div class="item" style="border-left-color:#ffb3d9">
+      <div class="row" style="align-items:flex-end">
+        <div class="field" style="flex:1"><label>🎯 考试名称</label><input value="${esc(e.name)}" onchange="updGoal(${i},'name',this.value)"></div>
+        <div class="field" style="max-width:200px"><label>📆 考试日期</label><input type="date" value="${e.date}" onchange="updGoal(${i},'date',this.value)"></div>
+        <div class="field" style="max-width:130px"><label>图标</label><input value="${e.emoji}" onchange="updGoal(${i},'emoji',this.value)"></div>
+      </div>
+    </div>`).join("");
+}
+function updGoal(i,k,v){ DB.examGoals[i][k]=v; save(); renderHome(); toast("✅ 已更新"); }
+
+function addPlan(){
+  const subj=document.getElementById("pSubj").value;
+  const text=document.getElementById("pText").value.trim();
+  const date=document.getElementById("pDate").value;
+  const prio=document.getElementById("pPrio").value;
+  if(!text){ toast("请填写任务内容～"); return; }
+  DB.plans.push({id:uid(),subj,text,date:date||fmtDate(new Date()),prio,done:false});
+  save();
+  document.getElementById("pText").value="";
+  refreshAll(); toast("📌 已加入复习计划！");
+}
+function togglePlan(id){ const p=DB.plans.find(x=>x.id===id); if(p){ p.done=!p.done; save(); refreshAll(); if(p.done) toast("✅ 完成一项，太棒啦！"); } }
+function delPlan(id){ DB.plans=DB.plans.filter(p=>p.id!==id); save(); refreshAll(); }
+
+function renderPlan(){
+  const subjF=document.getElementById("planSubjFilter").value;
+  const statF=document.getElementById("planStatusFilter").value;
+  let list=[...DB.plans];
+  if(subjF!=="all") list=list.filter(p=>p.subj===subjF);
+  if(statF==="done") list=list.filter(p=>p.done);
+  if(statF==="undone") list=list.filter(p=>!p.done);
+  const prioOrder={high:0,mid:1,low:2};
+  list.sort((a,b)=>{
+    if(a.done!==b.done) return a.done?1:-1;
+    const d=(a.date||"").localeCompare(b.date||""); if(d) return d;
+    return prioOrder[a.prio]-prioOrder[b.prio];
+  });
+  const box=document.getElementById("planList");
+  if(!list.length){ box.innerHTML=`<div class="empty"><span class="e">🗂️</span>还没有任务，添加今天的复习计划吧！</div>`; return; }
+  const prioTag={high:'<span class="subj-tag s-gwy">🔴 高</span>',mid:'<span class="subj-tag s-cpa">🟡 中</span>',low:'<span class="subj-tag s-zss">🟢 低</span>'};
+  const todayStr=fmtDate(new Date());
+  box.innerHTML=list.map(p=>{
+    const s=subjById(p.subj);
+    const overdue=!p.done && p.date<todayStr;
+    return `<div class="item" style="border-left-color:${s.color};${p.done?'opacity:.6':''}">
+      <button class="del" onclick="delPlan('${p.id}')">✕</button>
+      <button class="edit" onclick="togglePlan('${p.id}')" title="完成">${p.done?'↺':'✅'}</button>
+      <span style="font-size:16px">${p.done?'✅':'⬜'}</span> <b style="${p.done?'text-decoration:line-through;color:#aaa':''}">${esc(p.text)}</b>
+      <div class="meta">📆 ${p.date||"未定"} ${overdue?'<span style="color:#ff6b6b;font-weight:700">· ⚠️ 已逾期</span>':""} · <span class="subj-tag ${s.cls}">${s.name}</span> · ${prioTag[p.prio]}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ================= 导入导出 ================= */
+function exportAll(){
+  const payload={app:"元宝备考工作台",exportedAt:new Date().toISOString(),data:DB,syncConfig:(syncCfg.mode==="off"?null:{mode:syncCfg.mode,url:syncCfg.url,user:syncCfg.user,secret:syncCfg.secret})};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="备考工作台备份_"+fmtDate(new Date())+".json"; a.click();
+  toast("📦 已导出备份");
+}
+function importAll(ev){
+  const f=ev.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const parsed=JSON.parse(r.result); const d=parsed.data||parsed; const base=defaultDB(); DB=Object.assign(base,d); save();
+    if(parsed.syncConfig){ syncCfg=Object.assign(syncCfg,parsed.syncConfig); saveSyncCfg(); }
+    fillSubjSelects(); refreshAll(); renderSync(); toast("📥 导入成功！"); }catch(e){ toast("❌ 文件格式错误"); } };
+  r.readAsText(f); ev.target.value="";
+}
+function clearAll(){ if(confirm("确定清空全部数据？此操作不可恢复！建议先导出备份。")){ DB=defaultDB(); save(); fillSubjSelects(); refreshAll(); toast("已清空"); } }
+
+/* ================= 刷新 ================= */
+function refreshAll(){
+  renderHome();
+  renderCalendar();
+  renderCourseList();
+  renderFocusPanel();
+  renderStats();
+  renderWrong();
+  renderWords();
+  renderExam();
+  renderPlanGoals();
+  renderPlan();
+}
+
+/* ================= 初始化 ================= */
+(function init(){
+  fillSubjSelects();
+  document.getElementById("cDate").value=fmtDate(new Date());
+  document.getElementById("pDate").value=fmtDate(new Date());
+  document.getElementById("eDate").value=fmtDate(new Date());
+  document.getElementById("maDate")&&(document.getElementById("maDate").value=fmtDate(new Date()));
+  updatePomoDisplay();
+  refreshAll();
+  try{ const l=localStorage.getItem(SYNC_KEY+"_last"); if(l) lastSyncAt=Number(l); }catch(e){}
+  renderSync();
+  if(syncReady()&&syncAuto) lastSyncAt=0;
+  const d=new Date();
+  document.getElementById("hello").textContent=`今天是 ${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${DOW[d.getDay()]} · 一个一个拿下，你超棒的！🎀`;
+})();
+</script>
+</body>
+</html>
